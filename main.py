@@ -17,14 +17,27 @@ ENTRY = (
 
 
 def validate(entry: str) -> None:
-    if not entry:
-        raise ValueError("entry must not be empty")
+    # Reject edge whitespace first: a padded line would still print, but it
+    # would no longer be byte-identical to the judged one-line entry.
+    if entry != entry.strip():
+        raise ValueError(
+            "entry must not have leading or trailing whitespace, "
+            f"got {len(entry)} characters including padding"
+        )
+    if len(entry) < 1:
+        raise ValueError(
+            f"entry is too short: minimum 1 character, got {len(entry)}"
+        )
+    if len(entry) > 280:
+        raise ValueError(
+            f"entry is too long: maximum 280 characters, got {len(entry)}"
+        )
     if "\n" in entry or "\r" in entry:
         raise ValueError("entry must be a single line")
     if any(ord(ch) < 32 or ord(ch) == 127 for ch in entry):
         raise ValueError("entry must not contain control characters")
-    if not 1 <= len(entry) <= 280:
-        raise ValueError(f"entry must be 1-280 characters, got {len(entry)}")
+    if "  " in entry:
+        raise ValueError("entry must not contain consecutive spaces")
 
 
 def main() -> int:
